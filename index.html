@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>THE CLOSERS — Animated</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;
+      overflow:hidden;
+      background:radial-gradient(1200px 700px at 10% 10%,rgba(99,102,241,0.12),transparent 10%),radial-gradient(1000px 600px at 90% 90%,rgba(16,185,129,0.10),transparent 12%),linear-gradient(180deg,#071021 0%,#0b1220 45%,#0f172a 100%);
+      color:#ffffff;display:flex;align-items:center;justify-content:center
+    }
+    .grain{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(transparent,rgba(255,255,255,0.01));opacity:0.6;mix-blend-mode:overlay}
+    .stage{position:relative;z-index:2;width:100vw;height:100vh}
+    .name{position:absolute;display:inline-block;padding:12px 18px;border-radius:12px;cursor:grab;user-select:none;backdrop-filter:blur(6px);box-shadow:0 12px 40px rgba(2,6,23,0.6);transition:transform 220ms cubic-bezier(.2,.9,.3,1),box-shadow 200ms,filter 200ms;will-change:left,top,transform;touch-action:none}
+    .name:active{cursor:grabbing}
+    .name.main{font-size:clamp(36px,6vw,96px);font-weight:900;letter-spacing:0.06em;padding:18px 28px;border-radius:18px;text-transform:uppercase}
+    .name.small{font-size:clamp(14px,2vw,26px);font-weight:700;padding:10px 14px;border-radius:12px}
+    .c1{background:linear-gradient(135deg,#7c3aedcc,#06b6d4cc);box-shadow:0 18px 60px rgba(124,58,237,0.18),0 6px 26px rgba(2,6,23,0.6)}
+    .c2{background:linear-gradient(135deg,#f97316cc,#f43f5ecc);box-shadow:0 18px 60px rgba(249,115,22,0.18),0 6px 26px rgba(2,6,23,0.6)}
+    .c3{background:linear-gradient(135deg,#06b6d4cc,#10b981cc);box-shadow:0 18px 60px rgba(6,182,212,0.18),0 6px 26px rgba(2,6,23,0.6)}
+    .c4{background:linear-gradient(135deg,#ef4444cc,#ec4899cc);box-shadow:0 18px 60px rgba(239,68,68,0.18),0 6px 26px rgba(2,6,23,0.6)}
+    .c5{background:linear-gradient(135deg,#a78bfacc,#60a5f8cc);box-shadow:0 18px 60px rgba(167,139,250,0.18),0 6px 26px rgba(2,6,23,0.6)}
+    .name:hover,.name:focus{transform:translateY(-8px) scale(1.04);box-shadow:0 30px 80px rgba(0,0,0,0.6),0 8px 30px rgba(0,0,0,0.5);filter:brightness(1.03) saturate(1.05)}
+    .ripple{position:absolute;pointer-events:none;border-radius:50%;transform:translate(-50%,-50%);opacity:0.9}
+    @media (max-width:520px){.name.main{font-size:38px;padding:14px 18px}.name.small{font-size:13px}}
+  </style>
+</head>
+<body>
+  <div class="grain"></div>
+  <div class="stage" id="stage">
+    <div class="name main c1" id="mainTitle" data-speed="0.35">THE CLOSERS</div>
+    <div class="name small c2" id="name1" data-speed="0.7">Qammar</div>
+    <div class="name small c2" id="name2" data-speed="0.7">Ali Rafay</div>
+    <div class="name small c3" id="name3" data-speed="1.4">Muzzamil</div>
+    <div class="name small c5" id="name4" data-speed="0.95">Enan</div>
+    <div class="name small c5" id="name5" data-speed="0.9">Arman</div>
+    <div id="rippleLayer"></div>
+  </div>
+  <script>
+    (function(){
+      const stage=document.getElementById('stage');
+      const rippleLayer=document.getElementById('rippleLayer');
+      const items=Array.from(document.querySelectorAll('.name'));
+      const boundsPadding=10;
+      const state=new Map();
+      const vw=()=>window.innerWidth;
+      const vh=()=>window.innerHeight;
+      function rand(min,max){return Math.random()*(max-min)+min}
+      items.forEach((el)=>{
+        const w=el.offsetWidth;const h=el.offsetHeight;
+        const x=rand(80,vw()-w-80);const y=rand(80,vh()-h-80);
+        const speedAttr=parseFloat(el.dataset.speed)||1;
+        const vx=rand(-120,120)*speedAttr;const vy=rand(-120,120)*speedAttr;
+        state.set(el,{x,y,vx,vy,w,h});
+        el.style.left=x+'px';el.style.top=y+'px';el.style.transform='translateZ(0)';
+      });
+      let last=performance.now();
+      function loop(now){
+        const dt=Math.min(40,now-last)/1000;last=now;
+        state.forEach((s,el)=>{
+          s.vx*=(1-dt*0.08);s.vy*=(1-dt*0.08);
+          const cx=vw()/2-s.w/2;const cy=vh()/2-s.h/2;
+          const speedAttr=parseFloat(el.dataset.speed)||1;
+          s.vx+=(cx-s.x)*(el.classList.contains('main')?0.0006:0.00025)* (1/speedAttr);
+          s.vy+=(cy-s.y)*(el.classList.contains('main')?0.0006:0.00025)* (1/speedAttr);
+          s.x+=s.vx*dt;s.y+=s.vy*dt;
+          if(s.x<boundsPadding){s.x=boundsPadding;s.vx=Math.abs(s.vx)*0.8}
+          if(s.y<boundsPadding){s.y=boundsPadding;s.vy=Math.abs(s.vy)*0.8}
+          if(s.x+s.w>vw()-boundsPadding){s.x=vw()-s.w-boundsPadding;s.vx=-Math.abs(s.vx)*0.8}
+          if(s.y+s.h>vh()-boundsPadding){s.y=vh()-s.h-boundsPadding;s.vy=-Math.abs(s.vy)*0.8}
+          const rot=Math.max(-6,Math.min(6,s.vx*0.03));
+          const scale=1+Math.min(0.06,Math.hypot(s.vx,s.vy)/1200);
+          el.style.left=s.x+'px';el.style.top=s.y+'px';el.style.transform=`rotate(${rot}deg) scale(${scale})`;
+        });
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+      function pointerMove(x,y){
+        state.forEach((s,el)=>{
+          const dx=(s.x+s.w/2)-x;const dy=(s.y+s.h/2)-y;const dist=Math.hypot(dx,dy);
+          if(dist<220){
+            const force=(220-dist)/220;const speedAttr=parseFloat(el.dataset.speed)||1;
+            s.vx+=(dx/dist)*force*38*(1/speedAttr);s.vy+=(dy/dist)*force*38*(1/speedAttr);
+            el.style.filter=`brightness(${1+force*0.25})`;el.style.zIndex=10;clearTimeout(el._hoverTimeout);el._hoverTimeout=setTimeout(()=>{el.style.filter='';el.style.zIndex='';},250);
+          }
+        });
+      }
+      function createRipple(x,y,color){
+        const r=document.createElement('div');r.className='ripple';const size=Math.max(80,Math.min(260,260*(1-Math.random()*0.6)));
+        r.style.width=r.style.height=size+'px';r.style.left=x+'px';r.style.top=y+'px';r.style.background=`radial-gradient(circle at 40% 30%,rgba(255,255,255,0.18),transparent 30%), ${color}`;
+        r.style.opacity='0.9';r.style.transition='transform 800ms cubic-bezier(.2,.9,.3,1), opacity 900ms';document.body.appendChild(r);
+        requestAnimationFrame(()=>{r.style.transform='scale(1.8)';r.style.opacity='0'});setTimeout(()=>r.remove(),900);
+      }
+      window.addEventListener('mousemove',(e)=>{pointerMove(e.clientX,e.clientY)});
+      window.addEventListener('pointerdown',(e)=>{createRipple(e.clientX,e.clientY,'rgba(255,255,255,0.04)')});
+      window.addEventListener('pointerup',()=>{});
+      window.addEventListener('touchmove',(e)=>{const t=e.touches[0];if(t)pointerMove(t.clientX,t.clientY)},{passive:true});
+      window.addEventListener('touchstart',(e)=>{const t=e.touches[0];if(t)createRipple(t.clientX,t.clientY,'rgba(255,255,255,0.04)')},{passive:true});
+      let drag=null;
+      function startDrag(el,clientX,clientY){drag={el,offsetX:clientX-state.get(el).x,offsetY:clientY-state.get(el).y};el.style.transition='none'}
+      function moveDrag(clientX,clientY){if(!drag)return;const s=state.get(drag.el);s.x=clientX-drag.offsetX;s.y=clientY-drag.offsetY;s.vx=0;s.vy=0}
+      function endDrag(){if(drag){drag.el.style.transition='';drag=null}}
+      items.forEach(el=>{
+        el.addEventListener('pointerdown',(e)=>{e.stopPropagation();startDrag(el,e.clientX,e.clientY);el.setPointerCapture(e.pointerId)});
+        el.addEventListener('pointermove',(e)=>{if(drag&&drag.el===el)moveDrag(e.clientX,e.clientY)});
+        el.addEventListener('pointerup',(e)=>{if(drag&&drag.el===el)endDrag()});el.addEventListener('pointercancel',endDrag);
+        el.addEventListener('click',()=>{el.animate([{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:260,easing:'cubic-bezier(.2,.9,.3,1)'});const s=state.get(el);s.vx+=rand(-120,120)*0.35;s.vy+=rand(-120,120)*0.35});
+      });
+      function colorPulse(){items.forEach((el,i)=>{const hue=((performance.now()/50)+i*40)%360;el.style.boxShadow=`0 18px 60px hsla(${hue},60%,45%,0.12),0 6px 26px rgba(2,6,23,0.6)`});requestAnimationFrame(colorPulse)}
+      requestAnimationFrame(colorPulse);
+      window.addEventListener('resize',()=>{state.forEach((s,el)=>{s.x=Math.min(Math.max(boundsPadding,s.x),vw()-s.w-boundsPadding);s.y=Math.min(Math.max(boundsPadding,s.y),vh()-s.h-boundsPadding)})});
+    })();
+  </script>
+</body>
+</html>
