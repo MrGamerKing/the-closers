@@ -1,119 +1,357 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en" data-theme="black">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>THE CLOSERS — Animated</title>
-  <style>
-    *{box-sizing:border-box;margin:0;padding:0}
-    html,body{height:100%}
-    body{
-      font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;
-      overflow:hidden;
-      background:radial-gradient(1200px 700px at 10% 10%,rgba(99,102,241,0.12),transparent 10%),radial-gradient(1000px 600px at 90% 90%,rgba(16,185,129,0.10),transparent 12%),linear-gradient(180deg,#071021 0%,#0b1220 45%,#0f172a 100%);
-      color:#ffffff;display:flex;align-items:center;justify-content:center
-    }
-    .grain{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(transparent,rgba(255,255,255,0.01));opacity:0.6;mix-blend-mode:overlay}
-    .stage{position:relative;z-index:2;width:100vw;height:100vh}
-    .name{position:absolute;display:inline-block;padding:12px 18px;border-radius:12px;cursor:grab;user-select:none;backdrop-filter:blur(6px);box-shadow:0 12px 40px rgba(2,6,23,0.6);transition:transform 220ms cubic-bezier(.2,.9,.3,1),box-shadow 200ms,filter 200ms;will-change:left,top,transform;touch-action:none}
-    .name:active{cursor:grabbing}
-    .name.main{font-size:clamp(36px,6vw,96px);font-weight:900;letter-spacing:0.06em;padding:18px 28px;border-radius:18px;text-transform:uppercase}
-    .name.small{font-size:clamp(14px,2vw,26px);font-weight:700;padding:10px 14px;border-radius:12px}
-    .c1{background:linear-gradient(135deg,#7c3aedcc,#06b6d4cc);box-shadow:0 18px 60px rgba(124,58,237,0.18),0 6px 26px rgba(2,6,23,0.6)}
-    .c2{background:linear-gradient(135deg,#f97316cc,#f43f5ecc);box-shadow:0 18px 60px rgba(249,115,22,0.18),0 6px 26px rgba(2,6,23,0.6)}
-    .c3{background:linear-gradient(135deg,#06b6d4cc,#10b981cc);box-shadow:0 18px 60px rgba(6,182,212,0.18),0 6px 26px rgba(2,6,23,0.6)}
-    .c4{background:linear-gradient(135deg,#ef4444cc,#ec4899cc);box-shadow:0 18px 60px rgba(239,68,68,0.18),0 6px 26px rgba(2,6,23,0.6)}
-    .c5{background:linear-gradient(135deg,#a78bfacc,#60a5f8cc);box-shadow:0 18px 60px rgba(167,139,250,0.18),0 6px 26px rgba(2,6,23,0.6)}
-    .name:hover,.name:focus{transform:translateY(-8px) scale(1.04);box-shadow:0 30px 80px rgba(0,0,0,0.6),0 8px 30px rgba(0,0,0,0.5);filter:brightness(1.03) saturate(1.05)}
-    .ripple{position:absolute;pointer-events:none;border-radius:50%;transform:translate(-50%,-50%);opacity:0.9}
-    @media (max-width:520px){.name.main{font-size:38px;padding:14px 18px}.name.small{font-size:13px}}
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="MCQs Gala — Class 11 Computer Science MCQs practice and tests.">
+  <title>MCQs Gala · Class 11</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Poppins:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="grain"></div>
-  <div class="stage" id="stage">
-    <div class="name main c1" id="mainTitle" data-speed="0.35">THE CLOSERS</div>
-    <div class="name small c2" id="name1" data-speed="0.7">Qammar</div>
-    <div class="name small c2" id="name2" data-speed="0.7">Ali Rafay</div>
-    <div class="name small c3" id="name3" data-speed="1.4">Muzzamil</div>
-    <div class="name small c5" id="name4" data-speed="0.95">Enan</div>
-    <div class="name small c5" id="name5" data-speed="0.9">Arman</div>
-    <div id="rippleLayer"></div>
+  <!-- 3D background -->
+  <canvas id="bg3d" aria-hidden="true"></canvas>
+  <div class="bg-fallback" aria-hidden="true"></div>
+  <div class="noise" aria-hidden="true"></div>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <!-- Top bar -->
+  <header class="topbar" id="topbar">
+    <button class="brand" id="brand-btn" title="Home">
+      <img src="logo.png" alt="">
+      <span class="brand-text"><span>MCQs <b>Gala</b></span><small>FBISE · Computer Science</small></span>
+    </button>
+    <div class="topbar-right">
+      <span class="class-pill">Class 11</span>
+      <div class="theme-wrap">
+        <button class="icon-btn" id="theme-btn" title="Change theme" aria-label="Change theme" aria-expanded="false">🎨</button>
+        <div class="theme-menu" id="theme-menu"><!-- JS --></div>
+      </div>
+      <button class="icon-btn" id="sound-btn" title="Sound on/off" aria-label="Toggle sound">🔊</button>
+    </div>
+  </header>
+
+  <main class="app">
+
+    <!-- ============ INTRO ============ -->
+    <section id="screen-intro" class="screen active">
+      <div class="hero">
+        <div class="coin-stage">
+          <div class="coin" id="coin">
+            <div class="coin-face front"><img src="logo.png" alt="MCQs Gala logo"></div>
+            <div class="coin-face back"><img src="logo.png" alt=""></div>
+            <div class="coin-ring"></div>
+          </div>
+          <div class="coin-shadow"></div>
+        </div>
+        <h1 class="hero-title"><span>MCQs</span> <span class="gold">GALA</span></h1>
+        <p class="hero-sub">Class 11 · Computer Science · Academic Excellence</p>
+
+        <form class="glass join-card tilt" id="join-form" autocomplete="off">
+          <label for="name-input" class="label">What should we call you?</label>
+          <div class="input-row">
+            <input id="name-input" class="input" type="text" maxlength="30" placeholder="Enter your name">
+            <button type="submit" class="btn btn-gold" id="enter-btn">Enter <span class="arr">→</span></button>
+          </div>
+          <p class="error" id="name-error">Please enter your name to continue</p>
+        </form>
+
+        <div class="hero-stats">
+          <div><b>2,400</b><span>MCQs</span></div>
+          <div><b>200</b><span>Scenarios</span></div>
+          <div><b>7</b><span>Themes</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ HOME ============ -->
+    <section id="screen-home" class="screen">
+      <div class="home-head">
+        <div>
+          <p class="eyebrow">Welcome to MCQs Gala</p>
+          <h2 class="h2">Hi, <span class="gold" id="hello-name">Student</span> 👋</h2>
+          <p class="muted">Pick a chapter and start learning. Nothing is saved — your progress clears when you close the page.</p>
+        </div>
+        <button class="btn btn-ghost sm" id="change-name-btn">Change name</button>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat glass"><span class="stat-ic">📝</span><b id="st-tests">0</b><span>Quizzes done</span></div>
+        <div class="stat glass"><span class="stat-ic">🎯</span><b id="st-acc">0%</b><span>Accuracy</span></div>
+        <div class="stat glass"><span class="stat-ic">✅</span><b id="st-mastered">0</b><span>Mastered MCQs</span></div>
+        <div class="stat glass"><span class="stat-ic">🔥</span><b id="st-streak">0</b><span>Best streak</span></div>
+      </div>
+
+      <div class="subject-banner glass">
+        <div class="subject-ic">💻</div>
+        <div>
+          <h3>Computer Science</h3>
+          <p class="muted">Class 11 · FBISE style practice</p>
+        </div>
+      </div>
+
+      <div class="chapter-grid" id="chapter-grid"><!-- JS --></div>
+
+      <h3 class="section-title">Scenario-Based MCQs <span class="pill-new">New FBISE pattern</span></h3>
+      <p class="muted section-note">Read a short real-life situation, then answer 10 MCQs about it — just like the stimulus-based MCQs in the new board paper.</p>
+      <div class="chapter-grid" id="scenario-grid"><!-- JS --></div>
+
+      <h3 class="section-title">Smart Revision</h3>
+      <div class="chapter-grid small" id="extra-grid"><!-- JS --></div>
+    </section>
+
+    <!-- ============ SCENARIO TOPICS ============ -->
+    <section id="screen-sctopics" class="screen">
+      <div class="page-head">
+        <button class="back" data-back aria-label="Back">←</button>
+        <div>
+          <p class="eyebrow" id="sct-eyebrow">Scenario-Based · Chapter 1</p>
+          <h2 class="h2" id="sct-title">Computer Systems</h2>
+        </div>
+      </div>
+      <div class="topic-cards" id="sct-grid"><!-- JS --></div>
+    </section>
+
+    <!-- ============ SCENARIO LIST ============ -->
+    <section id="screen-sclist" class="screen">
+      <div class="page-head">
+        <button class="back" data-back aria-label="Back">←</button>
+        <div>
+          <p class="eyebrow" id="scl-eyebrow">Chapter 1 · Topic</p>
+          <h2 class="h2" id="scl-title">Topic</h2>
+        </div>
+      </div>
+      <div class="glass panel sc-controls">
+        <div class="seg sc-seg" id="sc-mode-seg">
+          <button class="seg-btn active" data-mode="practice"><span class="seg-ic">📖</span><b>Practice</b><small>See the answer after each MCQ</small></button>
+          <button class="seg-btn" data-mode="test"><span class="seg-ic">⏱️</span><b>Test</b><small>Answers at the end · 1 min per MCQ</small></button>
+        </div>
+        <div class="sc-actions">
+          <button class="btn btn-ghost sm" id="sc-random-btn">🎲 Random scenario</button>
+          <button class="btn btn-ghost sm" id="sc-all-btn">📚 All scenarios of this topic</button>
+        </div>
+      </div>
+      <div class="scen-grid" id="scl-grid"><!-- JS --></div>
+    </section>
+
+    <!-- ============ SETUP ============ -->
+    <section id="screen-setup" class="screen">
+      <div class="page-head">
+        <button class="back" data-back aria-label="Back">←</button>
+        <div>
+          <p class="eyebrow" id="setup-eyebrow">Chapter 1</p>
+          <h2 class="h2" id="setup-title">Computer Systems</h2>
+        </div>
+      </div>
+
+      <div class="setup-grid">
+        <div class="glass panel">
+          <h4 class="panel-title"><span>1</span> Choose mode</h4>
+          <div class="seg" id="mode-seg">
+            <button class="seg-btn active" data-mode="practice">
+              <span class="seg-ic">📖</span><b>Practice</b><small>Instant answer after each MCQ</small>
+            </button>
+            <button class="seg-btn" data-mode="test">
+              <span class="seg-ic">⏱️</span><b>Test</b><small>Answers shown at the end</small>
+            </button>
+          </div>
+
+          <h4 class="panel-title"><span>2</span> Number of MCQs</h4>
+          <div class="chips" id="count-chips">
+            <button class="chip" data-count="10">10</button>
+            <button class="chip active" data-count="20">20</button>
+            <button class="chip" data-count="30">30</button>
+            <button class="chip" data-count="50">50</button>
+            <button class="chip" data-count="all">All</button>
+          </div>
+
+          <h4 class="panel-title"><span>3</span> Timer</h4>
+          <div class="chips" id="timer-chips">
+            <button class="chip active" data-timer="0">No limit</button>
+            <button class="chip" data-timer="30">30 s / MCQ</button>
+            <button class="chip" data-timer="60">1 min / MCQ</button>
+            <button class="chip" data-timer="custom">Custom</button>
+          </div>
+          <div class="custom-timer hidden" id="custom-timer">
+            <input type="number" class="input" id="custom-minutes" min="1" max="180" placeholder="Total minutes, e.g. 15">
+          </div>
+        </div>
+
+        <div class="glass panel">
+          <div class="panel-row">
+            <h4 class="panel-title"><span>4</span> Topics</h4>
+            <div class="mini-actions">
+              <button class="link" id="topics-all">All</button>
+              <button class="link" id="topics-none">None</button>
+            </div>
+          </div>
+          <div class="topic-list" id="topic-list"><!-- JS --></div>
+        </div>
+      </div>
+
+      <div class="start-bar glass">
+        <div>
+          <b id="pool-count">200</b> <span class="muted">MCQs available ·</span>
+          <b id="play-count">20</b> <span class="muted">in this quiz</span>
+        </div>
+        <button class="btn btn-gold" id="start-btn">Start <span class="arr">→</span></button>
+      </div>
+    </section>
+
+    <!-- ============ QUIZ ============ -->
+    <section id="screen-quiz" class="screen">
+      <div class="quiz-top">
+        <button class="back" id="quit-btn" aria-label="Quit">✕</button>
+        <div class="quiz-meta">
+          <span class="tag" id="q-tag">Chapter 1</span>
+          <span class="tag mode" id="q-mode">Practice</span>
+        </div>
+        <div class="quiz-right">
+          <span class="streak hidden" id="q-streak">🔥 0</span>
+          <span class="timer" id="q-timer">00:00</span>
+        </div>
+      </div>
+
+      <div class="progress"><div class="progress-fill" id="q-progress"></div></div>
+      <div class="q-sub">
+        <span id="q-counter">Question 1 / 20</span>
+        <span class="q-topic" id="q-topic">Topic</span>
+      </div>
+
+      <aside class="stimulus glass hidden" id="stimulus">
+        <button class="stim-head" id="stim-toggle" aria-expanded="true">
+          <span class="stim-tag">📋 Scenario</span>
+          <b id="stim-title">Title</b>
+          <span class="stim-chev">▾</span>
+        </button>
+        <div class="stim-body" id="stim-body">
+          <p id="stim-text"></p>
+          <pre class="stim-code hidden" id="stim-code"></pre>
+        </div>
+      </aside>
+
+      <div class="q-stage">
+        <article class="q-card glass" id="q-card">
+          <button class="bookmark" id="bookmark-btn" title="Bookmark (B)" aria-label="Bookmark">☆</button>
+          <h2 class="q-text" id="q-text">Loading…</h2>
+          <div class="options" id="options"></div>
+          <div class="feedback hidden" id="feedback"></div>
+        </article>
+      </div>
+
+      <div class="quiz-nav">
+        <button class="btn btn-ghost" id="prev-btn">← Prev</button>
+        <button class="btn btn-ghost" id="palette-btn" title="All questions">▦ <span class="hide-sm">Questions</span></button>
+        <button class="btn btn-gold" id="next-btn">Next →</button>
+      </div>
+      <p class="kbd-hint hide-sm">Keyboard: <kbd>1</kbd>–<kbd>4</kbd> select · <kbd>Enter</kbd> next · <kbd>←</kbd> prev · <kbd>B</kbd> bookmark</p>
+
+      <!-- palette drawer -->
+      <div class="drawer" id="palette">
+        <div class="drawer-panel glass">
+          <div class="panel-row">
+            <h4 class="panel-title">Jump to question</h4>
+            <button class="icon-btn" id="palette-close">✕</button>
+          </div>
+          <div class="legend">
+            <span><i class="dot ans"></i>Answered</span>
+            <span><i class="dot ok"></i>Correct</span>
+            <span><i class="dot bad"></i>Wrong</span>
+            <span><i class="dot"></i>Not done</span>
+          </div>
+          <div class="palette-grid" id="palette-grid"></div>
+          <button class="btn btn-gold full" id="submit-btn">Submit Quiz ✓</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ RESULT ============ -->
+    <section id="screen-result" class="screen">
+      <div class="result-hero glass">
+        <p class="eyebrow" id="r-title">Chapter 1 · Practice</p>
+        <h2 class="h2" id="r-msg">Great job!</h2>
+        <p class="muted" id="r-name"></p>
+
+        <div class="ring-wrap">
+          <svg viewBox="0 0 160 160" class="ring">
+            <defs>
+              <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fff1a8"/>
+                <stop offset="50%" stop-color="#ffd700"/>
+                <stop offset="100%" stop-color="#b8860b"/>
+              </linearGradient>
+            </defs>
+            <circle cx="80" cy="80" r="68" class="ring-bg"/>
+            <circle cx="80" cy="80" r="68" class="ring-fg" id="r-ring"/>
+          </svg>
+          <div class="ring-text">
+            <b id="r-percent">0%</b>
+            <span id="r-score">0 / 0</span>
+          </div>
+        </div>
+
+        <div class="r-stats">
+          <div><b class="ok-t" id="r-correct">0</b><span>Correct</span></div>
+          <div><b class="bad-t" id="r-wrong">0</b><span>Wrong</span></div>
+          <div><b id="r-skipped">0</b><span>Skipped</span></div>
+          <div><b id="r-time">00:00</b><span>Time</span></div>
+          <div><b id="r-streak">0</b><span>Best streak</span></div>
+        </div>
+
+        <div class="r-actions">
+          <button class="btn btn-gold hidden" id="next-scen-btn">Next scenario →</button>
+          <button class="btn btn-gold" id="retry-wrong-btn">↻ Retry mistakes</button>
+          <button class="btn btn-ghost" id="retake-btn">⟳ Retake</button>
+          <button class="btn btn-ghost" id="pdf-btn">⬇ PDF</button>
+          <button class="btn btn-ghost" id="home-btn">⌂ Home</button>
+        </div>
+      </div>
+
+      <div class="glass panel">
+        <h4 class="panel-title">Topic-wise performance</h4>
+        <div id="topic-breakdown" class="breakdown"></div>
+      </div>
+
+      <div class="glass panel">
+        <div class="panel-row">
+          <h4 class="panel-title">Review answers</h4>
+          <div class="chips tight" id="review-filter">
+            <button class="chip active" data-f="all">All</button>
+            <button class="chip" data-f="wrong">Wrong</button>
+            <button class="chip" data-f="correct">Correct</button>
+            <button class="chip" data-f="skipped">Skipped</button>
+          </div>
+        </div>
+        <div id="review-list" class="review-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal -->
+  <div class="modal" id="modal" role="dialog" aria-modal="true">
+    <div class="modal-card glass">
+      <h3 id="modal-title">Are you sure?</h3>
+      <p id="modal-msg" class="muted"></p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="modal-no">Cancel</button>
+        <button class="btn btn-gold" id="modal-yes">Yes</button>
+      </div>
+    </div>
   </div>
-  <script>
-    (function(){
-      const stage=document.getElementById('stage');
-      const rippleLayer=document.getElementById('rippleLayer');
-      const items=Array.from(document.querySelectorAll('.name'));
-      const boundsPadding=10;
-      const state=new Map();
-      const vw=()=>window.innerWidth;
-      const vh=()=>window.innerHeight;
-      function rand(min,max){return Math.random()*(max-min)+min}
-      items.forEach((el)=>{
-        const w=el.offsetWidth;const h=el.offsetHeight;
-        const x=rand(80,vw()-w-80);const y=rand(80,vh()-h-80);
-        const speedAttr=parseFloat(el.dataset.speed)||1;
-        const vx=rand(-120,120)*speedAttr;const vy=rand(-120,120)*speedAttr;
-        state.set(el,{x,y,vx,vy,w,h});
-        el.style.left=x+'px';el.style.top=y+'px';el.style.transform='translateZ(0)';
-      });
-      let last=performance.now();
-      function loop(now){
-        const dt=Math.min(40,now-last)/1000;last=now;
-        state.forEach((s,el)=>{
-          s.vx*=(1-dt*0.08);s.vy*=(1-dt*0.08);
-          const cx=vw()/2-s.w/2;const cy=vh()/2-s.h/2;
-          const speedAttr=parseFloat(el.dataset.speed)||1;
-          s.vx+=(cx-s.x)*(el.classList.contains('main')?0.0006:0.00025)* (1/speedAttr);
-          s.vy+=(cy-s.y)*(el.classList.contains('main')?0.0006:0.00025)* (1/speedAttr);
-          s.x+=s.vx*dt;s.y+=s.vy*dt;
-          if(s.x<boundsPadding){s.x=boundsPadding;s.vx=Math.abs(s.vx)*0.8}
-          if(s.y<boundsPadding){s.y=boundsPadding;s.vy=Math.abs(s.vy)*0.8}
-          if(s.x+s.w>vw()-boundsPadding){s.x=vw()-s.w-boundsPadding;s.vx=-Math.abs(s.vx)*0.8}
-          if(s.y+s.h>vh()-boundsPadding){s.y=vh()-s.h-boundsPadding;s.vy=-Math.abs(s.vy)*0.8}
-          const rot=Math.max(-6,Math.min(6,s.vx*0.03));
-          const scale=1+Math.min(0.06,Math.hypot(s.vx,s.vy)/1200);
-          el.style.left=s.x+'px';el.style.top=s.y+'px';el.style.transform=`rotate(${rot}deg) scale(${scale})`;
-        });
-        requestAnimationFrame(loop);
-      }
-      requestAnimationFrame(loop);
-      function pointerMove(x,y){
-        state.forEach((s,el)=>{
-          const dx=(s.x+s.w/2)-x;const dy=(s.y+s.h/2)-y;const dist=Math.hypot(dx,dy);
-          if(dist<220){
-            const force=(220-dist)/220;const speedAttr=parseFloat(el.dataset.speed)||1;
-            s.vx+=(dx/dist)*force*38*(1/speedAttr);s.vy+=(dy/dist)*force*38*(1/speedAttr);
-            el.style.filter=`brightness(${1+force*0.25})`;el.style.zIndex=10;clearTimeout(el._hoverTimeout);el._hoverTimeout=setTimeout(()=>{el.style.filter='';el.style.zIndex='';},250);
-          }
-        });
-      }
-      function createRipple(x,y,color){
-        const r=document.createElement('div');r.className='ripple';const size=Math.max(80,Math.min(260,260*(1-Math.random()*0.6)));
-        r.style.width=r.style.height=size+'px';r.style.left=x+'px';r.style.top=y+'px';r.style.background=`radial-gradient(circle at 40% 30%,rgba(255,255,255,0.18),transparent 30%), ${color}`;
-        r.style.opacity='0.9';r.style.transition='transform 800ms cubic-bezier(.2,.9,.3,1), opacity 900ms';document.body.appendChild(r);
-        requestAnimationFrame(()=>{r.style.transform='scale(1.8)';r.style.opacity='0'});setTimeout(()=>r.remove(),900);
-      }
-      window.addEventListener('mousemove',(e)=>{pointerMove(e.clientX,e.clientY)});
-      window.addEventListener('pointerdown',(e)=>{createRipple(e.clientX,e.clientY,'rgba(255,255,255,0.04)')});
-      window.addEventListener('pointerup',()=>{});
-      window.addEventListener('touchmove',(e)=>{const t=e.touches[0];if(t)pointerMove(t.clientX,t.clientY)},{passive:true});
-      window.addEventListener('touchstart',(e)=>{const t=e.touches[0];if(t)createRipple(t.clientX,t.clientY,'rgba(255,255,255,0.04)')},{passive:true});
-      let drag=null;
-      function startDrag(el,clientX,clientY){drag={el,offsetX:clientX-state.get(el).x,offsetY:clientY-state.get(el).y};el.style.transition='none'}
-      function moveDrag(clientX,clientY){if(!drag)return;const s=state.get(drag.el);s.x=clientX-drag.offsetX;s.y=clientY-drag.offsetY;s.vx=0;s.vy=0}
-      function endDrag(){if(drag){drag.el.style.transition='';drag=null}}
-      items.forEach(el=>{
-        el.addEventListener('pointerdown',(e)=>{e.stopPropagation();startDrag(el,e.clientX,e.clientY);el.setPointerCapture(e.pointerId)});
-        el.addEventListener('pointermove',(e)=>{if(drag&&drag.el===el)moveDrag(e.clientX,e.clientY)});
-        el.addEventListener('pointerup',(e)=>{if(drag&&drag.el===el)endDrag()});el.addEventListener('pointercancel',endDrag);
-        el.addEventListener('click',()=>{el.animate([{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:260,easing:'cubic-bezier(.2,.9,.3,1)'});const s=state.get(el);s.vx+=rand(-120,120)*0.35;s.vy+=rand(-120,120)*0.35});
-      });
-      function colorPulse(){items.forEach((el,i)=>{const hue=((performance.now()/50)+i*40)%360;el.style.boxShadow=`0 18px 60px hsla(${hue},60%,45%,0.12),0 6px 26px rgba(2,6,23,0.6)`});requestAnimationFrame(colorPulse)}
-      requestAnimationFrame(colorPulse);
-      window.addEventListener('resize',()=>{state.forEach((s,el)=>{s.x=Math.min(Math.max(boundsPadding,s.x),vw()-s.w-boundsPadding);s.y=Math.min(Math.max(boundsPadding,s.y),vh()-s.h-boundsPadding)})});
-    })();
-  </script>
+
+  <div class="toast" id="toast"></div>
+
+  <footer class="credits">Designed by <span>Syed Qammar Ali</span></footer>
+
+  <script src="data.js"></script>
+  <script src="scenarios.js"></script>
+  <script src="script.js"></script>
+  <!-- loaded async so the site opens instantly; 3D starts as soon as it arrives -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" async onload="window.__initBG && window.__initBG()"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" async></script>
 </body>
 </html>
